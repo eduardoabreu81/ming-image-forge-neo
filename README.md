@@ -22,8 +22,6 @@ Generate with **[Ming-Image](https://github.com/inclusionAI/Ming-Image)** by inc
 > [!Important]
 > This extension requires an up-to-date **Forge Neo** (the `neo` branch). On an older version it stays disabled and says so in the console. Forge Neo itself keeps working as usual.
 
-> [!Note]
-> **Version 0.1.0, first release.** Everything below was tested on an **NVIDIA A40 (48 GB)** with Forge Neo 2.33 (commit `6d5aa3bc`). Cards with less than 48 GB have not been tested yet. The [wiki](https://github.com/eduardoabreu81/ming-image-forge-neo/wiki) has every test picture, its settings, its time and its memory use.
 
 ---
 
