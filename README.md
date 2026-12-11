@@ -10,7 +10,7 @@
 
 [![Forge Neo](https://img.shields.io/badge/Forge-Neo-blue)](https://github.com/Haoming02/sd-webui-forge-classic/tree/neo)
 [![Ming-Image](https://img.shields.io/badge/Ming--Image-0.2%20Design-purple)](https://huggingface.co/inclusionAI/Ming-Image-0.2-Design)
-[![Version](https://img.shields.io/badge/Version-0.1.0-brightgreen)](https://github.com/eduardoabreu81/ming-image-forge-neo)
+[![Version](https://img.shields.io/badge/Version-0.2.0-brightgreen)](https://github.com/eduardoabreu81/ming-image-forge-neo)
 [![License](https://img.shields.io/badge/License-AGPL--3.0-green.svg)](LICENSE)
 
 > **Extension for [Stable Diffusion WebUI Forge - Neo](https://github.com/Haoming02/sd-webui-forge-classic/tree/neo)**
@@ -38,6 +38,12 @@ Generate with **[Ming-Image](https://github.com/inclusionAI/Ming-Image)** by inc
 ---
 
 ## 🆕 What's New
+
+### v0.2.0 - Forge Neo's New Presets
+
+- **Works with Forge Neo's new UI presets** - after Forge Neo's [presets update](https://github.com/Haoming02/sd-webui-forge-classic/pull/1680) the extension stayed disabled; it now loads on the new Forge Neo and on older ones. The presets are now called **Ming-Image** and **Ming-Image Layer**, and show in Forge's **Preset Editor** (Settings > System), where you can change them
+- **Shift slider from the Preset Editor** - the Preset Editor's **Display Shift Slider** checkbox decides whether your Shift is used, as the Settings page did on an older Forge Neo; your own Ming presets count too
+- **The Shift actually used, in the generation parameters** - on the new Forge Neo the parameters show the shift the model ran with, which is lower than the slider for pictures under 1024x1024
 
 ### v0.1.0 - First Release
 
