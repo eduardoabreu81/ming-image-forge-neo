@@ -2,7 +2,7 @@
 # The "ming" and "ming-layer" UI presets, added at runtime, in whichever preset system the installed Forge Neo has:
 #   - the preset registry (Forge Neo's presets rewrite): presets are JSON files, and an extension adds an architecture
 #     with register_arch from on_ui_settings, since Forge clears them before every UI build. A preset Forge already has
-#     is left as it is; the presets then show in the Presets Editor, where the user can change them;
+#     is left as it is; the presets then show in the Preset Editor, where the user can change them;
 #   - before it: PresetArch gains a member and the preset's options are registered through Forge Neo's own
 #     presets.register, so they match every other preset (same mechanism as the MOSS-Image extension).
 # A negative Shift hides the slider by default: the engine then takes upstream's shift for the image size, and the
@@ -88,7 +88,7 @@ def preset_arch(name: str | None = None) -> str:
 
 def shift_shown(name: str | None = None) -> bool:
     """Whether the UI preset `name`, the one on screen by default, shows the Shift slider: with the registry, the
-    preset's "shift" (a checkbox of the Presets Editor); before it, the {arch}_show_shift option of its Settings page."""
+    preset's "shift" (a checkbox of the Preset Editor); before it, the {arch}_show_shift option of its Settings page."""
     name = _name(name)
     if not uses_registry():
         from modules import shared

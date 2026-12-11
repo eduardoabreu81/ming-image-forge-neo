@@ -173,7 +173,7 @@ For layers, also download the Design-Layer pair (they work only together):
 
 - **CFG 1 means no CFG pass**, as upstream samples Ming-Image Design. Forge's CFG is upstream's guidance plus one: upstream's 2 for Design-Layer is Forge's 3
 - Leave the **negative prompt** empty: the negative pass then reads the prompt's conditioning zeroed, as upstream does
-- **Shift** follows the picture size, as upstream's pipeline does (about 3.86 from 1024×1024 up). The presets hide the Shift slider; show it (**Show Shift Slider** on the preset in Forge's **Presets Editor**, or **Display Shift Slider** on its page of **Settings** on an older Forge Neo) and its value is used instead
+- **Shift** follows the picture size, as upstream's pipeline does (about 3.86 from 1024×1024 up). The presets hide the Shift slider; show it (**Show Shift Slider** on the preset in Forge's **Preset Editor**, or **Display Shift Slider** on its page of **Settings** on an older Forge Neo) and its value is used instead
 - **bf16 checkpoint** for layouts with text; **int8** when you need the room
 - **W4A8 text encoder** when VRAM is short: up to about 6 GB less, a little worse lettering in our CALM test
 
