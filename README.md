@@ -42,7 +42,7 @@ Generate with **[Ming-Image](https://github.com/inclusionAI/Ming-Image)** by inc
 ### v0.2.0 - Forge Neo's New Presets
 
 - **Works with Forge Neo's new UI presets** - after Forge Neo's [presets update](https://github.com/Haoming02/sd-webui-forge-classic/pull/1680) the extension stayed disabled; it now loads on the new Forge Neo and on older ones. The presets are now called **Ming-Image** and **Ming-Image Layer**, and show in Forge's **Preset Editor** (Settings > System), where you can change them
-- **Shift slider from the Preset Editor** - the Preset Editor's **Display Shift Slider** checkbox decides whether your Shift is used, as the Settings page did on an older Forge Neo; your own Ming presets count too
+- **Shift slider from the Preset Editor** - the Preset Editor's **Show Shift Slider** checkbox decides whether your Shift is used, as the Settings page did on an older Forge Neo; your own Ming presets count too
 - **The Shift actually used, in the generation parameters** - on the new Forge Neo the parameters show the shift the model ran with, which is lower than the slider for pictures under 1024x1024
 
 ### v0.1.0 - First Release
@@ -179,7 +179,7 @@ For layers, also download the Design-Layer pair (they work only together):
 
 - **CFG 1 means no CFG pass**, as upstream samples Ming-Image Design. Forge's CFG is upstream's guidance plus one: upstream's 2 for Design-Layer is Forge's 3
 - Leave the **negative prompt** empty: the negative pass then reads the prompt's conditioning zeroed, as upstream does
-- **Shift** follows the picture size, as upstream's pipeline does (about 3.86 from 1024×1024 up). The presets hide the Shift slider; show it (**Show Shift Slider** on the preset in Forge's **Preset Editor**, or **Display Shift Slider** on its page of **Settings** on an older Forge Neo) and its value is used instead
+- **Shift** follows the picture size, as upstream's pipeline does (about 3.86 from 1024×1024 up). The presets hide the Shift slider; show it (**Show Shift Slider** on the preset in Forge's **Preset Editor**, or **Show Shift Slider** on its page of **Settings** on an older Forge Neo) and its value is used instead
 - **bf16 checkpoint** for layouts with text; **int8** when you need the room
 - **W4A8 text encoder** when VRAM is short: up to about 6 GB less, a little worse lettering in our CALM test
 
