@@ -46,7 +46,7 @@ Generate with **[Ming-Image](https://github.com/inclusionAI/Ming-Image)** by inc
 - **Editing with a reference picture**: put a picture in img2img, say what to change, and the rest stays
 - **Transparent background**: a checkbox that saves a real RGBA PNG
 - **Ming-Image 0.1 Design-Layer**: splits a picture into a composite and N RGBA layers, each saved as its own PNG
-- **ming** and **ming-layer** UI presets, and a **Ming** schedule: upstream's settings, ready to generate
+- **Ming-Image** and **Ming-Image Layer** UI presets, and a **Ming** schedule: upstream's settings, ready to generate
 - **Int8 and W4A8 text encoders**: the W4A8 file used up to about 6 GB less VRAM
 - **[Regional Boxes](https://github.com/eduardoabreu81/sd-regional-boxes-neo) 0.6.0** draws the layers for you: one box per layer, and the JSON lands in the prompt
 
@@ -118,7 +118,7 @@ Generate with **[Ming-Image](https://github.com/inclusionAI/Ming-Image)** by inc
 </p>
 <p align="center"><sub>The CALM poster split into 4 layers, from the front to the background - Design-Layer int8, 1024×1024</sub></p>
 
-- Load the **Ming-Image 0.1 Design-Layer** checkpoint with its own text encoder and the **ming-layer** preset
+- Load the **Ming-Image 0.1 Design-Layer** checkpoint with its own text encoder and the **Ming-Image Layer** preset (**ming-layer** on an older Forge Neo)
 - In img2img, put the picture in and write `Decompose this image into 4 layers.` An empty prompt asks for 5
 - You get the composite, then layers 1 to N, each saved as an RGBA PNG (`-layer01.png`, `-layer02.png` ...)
 - Denoising strength is always 1: the layers start from noise, as upstream does
@@ -157,7 +157,7 @@ For layers, also download the Design-Layer pair (they work only together):
 | Its text encoder | `ming_image_0.1_ling_mini_2.0_layer_int8_convrot` | 19.5 GB | `models/text_encoder` |
 
 6. Restart Forge Neo, so the new text encoder shows up in the list
-7. Pick the **ming** UI preset (or **ming-layer**), the checkpoint, and the text encoder and autoencoder under **VAE / Text Encoder**
+7. Pick the **Ming-Image** UI preset (or **Ming-Image Layer**; **ming** and **ming-layer** on an older Forge Neo), the checkpoint, and the text encoder and autoencoder under **VAE / Text Encoder**
 
 > [!Note]
 > Tested on an NVIDIA A40 (48 GB) with the 0.2 Design checkpoint in bf16 and int8, both 0.2 text encoders (int8 and W4A8), and the Design-Layer pair in int8. The highest VRAM peak was 34.7 GiB, so the files fit on a 48 GB card at once; smaller cards have not been tested. The 0.1 Design checkpoints and the bf16 Design-Layer files are recognized by the code but were not generated with. [Models in the wiki](https://github.com/eduardoabreu81/ming-image-forge-neo/wiki/Models)
@@ -168,12 +168,12 @@ For layers, also download the Design-Layer pair (they work only together):
 
 | Preset | Sampler | Schedule type | Steps | CFG | Shift |
 | :--- | :--- | :--- | :--- | :--- | :--- |
-| **ming** | Euler | Ming | 12 | 1 | automatic |
-| **ming-layer** | Euler | Ming | 12 | 3 | automatic |
+| **Ming-Image** (**ming**) | Euler | Ming | 12 | 1 | automatic |
+| **Ming-Image Layer** (**ming-layer**) | Euler | Ming | 12 | 3 | automatic |
 
 - **CFG 1 means no CFG pass**, as upstream samples Ming-Image Design. Forge's CFG is upstream's guidance plus one: upstream's 2 for Design-Layer is Forge's 3
 - Leave the **negative prompt** empty: the negative pass then reads the prompt's conditioning zeroed, as upstream does
-- **Shift** follows the picture size, as upstream's pipeline does (about 3.86 from 1024×1024 up). The presets hide the Shift slider; show it and its value is used instead
+- **Shift** follows the picture size, as upstream's pipeline does (about 3.86 from 1024×1024 up). The presets hide the Shift slider; show it (**Show Shift Slider** on the preset in Forge's **Presets Editor**, or **Display Shift Slider** on its page of **Settings** on an older Forge Neo) and its value is used instead
 - **bf16 checkpoint** for layouts with text; **int8** when you need the room
 - **W4A8 text encoder** when VRAM is short: up to about 6 GB less, a little worse lettering in our CALM test
 
