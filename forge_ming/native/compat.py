@@ -5,7 +5,8 @@
 import importlib
 import inspect
 
-# what the backend imports or patches, by module; an older (or newer) Forge Neo misses some of these
+# what the backend imports or patches, by module; an older (or newer) Forge Neo misses some of these. The UI presets
+# are not here: presets.py adapts to either preset system of Forge Neo, and without one the model still works
 REQUIRED = {
     "backend.args": ("dynamic_args",),
     "backend.nn.llm.qwen_vl": ("Qwen2VLVisionTransformer", "process_qwen2vl_images"),
@@ -25,7 +26,6 @@ REQUIRED = {
     "modules.options": ("OptionInfo",),
     "modules.sd_samplers_common": ("samples_to_images_tensor",),
     "modules.sd_schedulers": ("Scheduler", "all_schedulers", "schedulers", "schedulers_map"),
-    "modules_forge.presets": ("PresetArch", "SAMPLERS", "SCHEDULERS", "STEPS", "CFG", "register"),
     "huggingface_guess.detection": ("detect_unet_config",),
     "huggingface_guess.model_list": ("models", "BASE", "ModelType"),
     "huggingface_guess.latent": ("LatentFormat",),
