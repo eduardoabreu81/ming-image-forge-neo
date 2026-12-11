@@ -8,6 +8,7 @@
 # - The autoencoder is RGBA: pictures going in get an opaque alpha, pictures coming out are composited on white;
 #   with Transparent background on (the script sets self.transparent) the alpha is kept aside in self.last_alpha.
 # - Shift: the "ming" preset's Shift slider when it is shown; hidden (the default), upstream's shift for the size.
+#   set_shift returns it, so a newer Forge Neo's infotext shows the shift the engine applied.
 # - References, as the SenseNova extension takes them: the img2img picture (setting ming_img2img_reference, on by
 #   default; always for Design-Layer) and ImageStitch's images, kept as pictures when Forge "encodes" them. They go
 #   into the prompt through the vision tower when it is encoded (part of the text cache key), and into the DiT as clean
@@ -44,11 +45,12 @@ LAYER_NEEDS_PICTURE = ("Ming-Image Design-Layer decomposes a picture: put it in 
 
 
 def _shift_slider_shown() -> bool:
+    # a ming or ming-layer preset on screen with its Shift slider shown; with Forge Neo's preset registry, any preset of
+    # those architectures, whatever the user named it (presets.py)
     try:
-        from modules.shared import opts
+        from . import presets
 
-        preset = getattr(opts, "forge_preset", "")
-        return preset in PRESETS and bool(getattr(opts, f"{preset}_show_shift", False))
+        return presets.preset_arch() in PRESETS and presets.shift_shown()
     except Exception:
         return False
 
@@ -146,13 +148,21 @@ class MingImageEngine(ForgeDiffusionEngine):
 
     # ---- Forge's engine ----
 
-    def set_shift(self, shift: float, *args, width: int = 0, height: int = 0, **kwargs):
+    def set_shift(self, shift: float, width: int = 0, height: int = 0, *args, **kwargs):
+        """Forge calls this before each sampling pass (Hires fix too) with the pass's size. Returns the shift applied:
+        a newer Forge Neo writes Shift / Hires Shift in the infotext from it, so the infotext shows upstream's shift
+        for the size when the slider is hidden, as the engine samples; an older one writes the slider's value."""
         if not _shift_slider_shown() or not shift or shift <= 0:
             if width and height:
                 shift = protocol.dynamic_shift(height // 8, width // 8)
             else:
                 shift = SHIFT
-        super().set_shift(shift, *args, **kwargs)
+        # newer Forge Neo's set_shift(shift, width, height) returns what it applied, None without use_shift; an older
+        # one, set_shift(shift, *args, **kwargs), returns nothing
+        applied = super().set_shift(shift, width, height)
+        if applied is None and self.use_shift:
+            applied = shift
+        return applied
 
     def _compute_dtype(self, device) -> torch.dtype:
         return torch.bfloat16 if memory_management.should_use_bf16(device) else torch.float32

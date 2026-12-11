@@ -61,6 +61,42 @@ def uses_registry() -> bool:
     return hasattr(presets, "register_arch")
 
 
+def _name(name: str | None) -> str:
+    if name is not None:
+        return name
+    from modules import shared
+
+    return getattr(shared.opts, "forge_preset", "") or ""
+
+
+def _registry_preset(name: str):
+    # main_entry rebinds ALL_PRESETS at every UI build (make_checkpoint_manager_ui): read it from the module each time
+    from modules_forge import main_entry
+
+    return getattr(main_entry, "ALL_PRESETS", {}).get(name)
+
+
+def preset_arch(name: str | None = None) -> str:
+    """The architecture of the UI preset `name`, the one on screen by default. With the registry the name is free
+    text ("Ming-Image", or a user's own "Ming-Image Fast") and the architecture is a field of the preset; before it the
+    name is the architecture. "" for a name the registry does not know."""
+    name = _name(name)
+    if not uses_registry():
+        return name
+    return str(getattr(_registry_preset(name), "arch", "") or "")
+
+
+def shift_shown(name: str | None = None) -> bool:
+    """Whether the UI preset `name`, the one on screen by default, shows the Shift slider: with the registry, the
+    preset's "shift" (a checkbox of the Presets Editor); before it, the {arch}_show_shift option of its Settings page."""
+    name = _name(name)
+    if not uses_registry():
+        from modules import shared
+
+        return bool(getattr(shared.opts, f"{name}_show_shift", False))
+    return bool(getattr(_registry_preset(name), "shift", False))
+
+
 def _scheduler() -> str:
     from modules import sd_schedulers
 
