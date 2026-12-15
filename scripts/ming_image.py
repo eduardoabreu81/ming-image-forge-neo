@@ -9,22 +9,85 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
-ENABLED = False
+ENABLED = False  # Forge Neo: the extension's own Ming-Image engine
+REFORGE = False  # reForge (Panchovix): reForge's own Ming-Image, with the extension's editing recipe (forge_ming/reforge.py)
 
 try:
-    from forge_ming.native import compat
+    from forge_ming import reforge
 
-    _problems = compat.check()
-    if _problems:
-        compat.report(_problems)
+    if reforge.available():
+        _problems = reforge.check()
+        if _problems:
+            reforge.report(_problems)
+        else:
+            reforge.apply()
+            REFORGE = True
     else:
-        from forge_ming.native import patches
+        from forge_ming.native import compat
 
-        patches.apply()
-        ENABLED = True
+        _problems = compat.check()
+        if _problems:
+            compat.report(_problems)
+        else:
+            from forge_ming.native import patches
+
+            patches.apply()
+            ENABLED = True
 except Exception:
-    print("[Ming-Image] failed to enable, Forge Neo is unchanged:")
+    print("[Ming-Image] failed to enable, the WebUI is unchanged:")
     traceback.print_exc()
+
+INFOTEXT_TRANSPARENT = "Transparent background"
+INFOTEXT_LAYERS = "Ming layers"
+
+if REFORGE:
+    import gradio as _gr
+    from modules import scripts as _scripts
+
+    class MingImageReforge(_scripts.Script):
+        """reForge: tells the recipe and the schedule which generation runs (for the result's size), puts back what
+        sd-dynamic-prompts and the prompt comments take out of a layout JSON, and the transparent background."""
+
+        def title(self):
+            return "Ming-Image"
+
+        def show(self, is_img2img):
+            return _scripts.AlwaysVisible
+
+        def ui(self, is_img2img):
+            with _gr.Accordion("Ming-Image", open=False):
+                _gr.Markdown("Editing: put the picture in reForge's <b>Reference images</b> field and write the change as the prompt.")
+                transparent = _gr.Checkbox(label="Transparent background (RGBA PNG)", value=False,
+                                           elem_id=self.elem_id("transparent"))
+            self.infotext_fields = [(transparent, INFOTEXT_TRANSPARENT)]
+            return [transparent]
+
+        def process(self, p, transparent=False, *args):
+            p._ming_transparent = False
+            if not reforge.is_ming(p):
+                return
+            from forge_ming.native import alpha
+
+            if transparent:
+                p.all_prompts = [alpha.transparent(x) for x in p.all_prompts]
+                if getattr(p, "all_hr_prompts", None):
+                    p.all_hr_prompts = [alpha.transparent(x) for x in p.all_hr_prompts]
+            # a prompt that starts with one of upstream's phrases asks for it too
+            p._ming_transparent = bool(transparent) or any(alpha.asks(x) for x in p.all_prompts)
+            if p._ming_transparent:
+                p.extra_generation_params[INFOTEXT_TRANSPARENT] = True
+
+        def process_batch(self, p, *args, **kwargs):
+            reforge.set_generation(p if reforge.is_ming(p) else None)
+            if reforge.is_ming(p):
+                reforge.repair_prompts(p)
+
+        def postprocess_image(self, p, pp, *args):
+            if reforge.is_ming(p):
+                pp.image = reforge.finish_picture(pp.image, getattr(p, "_ming_transparent", False))
+
+        def postprocess(self, p, processed, *args):
+            reforge.set_generation(None)
 
 if ENABLED:
     try:
@@ -33,10 +96,6 @@ if ENABLED:
         presets.hook()  # Forge Neo's preset registry: on every load, since a UI reload clears the callbacks
     except Exception as e:
         print(f"[Ming-Image] could not add its UI presets: {e}")
-
-
-INFOTEXT_TRANSPARENT = "Transparent background"
-INFOTEXT_LAYERS = "Ming layers"
 
 
 def _ming_engine(p):
