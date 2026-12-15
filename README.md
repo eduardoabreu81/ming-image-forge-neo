@@ -9,18 +9,20 @@
 <div align="center">
 
 [![Forge Neo](https://img.shields.io/badge/Forge-Neo-blue)](https://github.com/Haoming02/sd-webui-forge-classic/tree/neo)
+[![reForge](https://img.shields.io/badge/reForge-Gradio_6-blue)](https://github.com/Panchovix/stable-diffusion-webui-reForge)
+[![Gradio](https://img.shields.io/badge/Gradio-4.40_%7C_6-orange)](https://gradio.app/)
 [![Ming-Image](https://img.shields.io/badge/Ming--Image-0.2%20Design-purple)](https://huggingface.co/inclusionAI/Ming-Image-0.2-Design)
 [![Version](https://img.shields.io/badge/Version-0.2.0-brightgreen)](https://github.com/eduardoabreu81/ming-image-forge-neo)
 [![License](https://img.shields.io/badge/License-AGPL--3.0-green.svg)](LICENSE)
 
-> **Extension for [Stable Diffusion WebUI Forge - Neo](https://github.com/Haoming02/sd-webui-forge-classic/tree/neo)**
+> **Extension for [Stable Diffusion WebUI Forge - Neo](https://github.com/Haoming02/sd-webui-forge-classic/tree/neo) and [reForge](https://github.com/Panchovix/stable-diffusion-webui-reForge)**
 
 </div>
 
 Generate with **[Ming-Image](https://github.com/inclusionAI/Ming-Image)** by inclusionAI inside Forge Neo, with the checkpoint list, presets and Generate button you already know. You get posters and designs with sharp text, layouts written as JSON layers, edits from a reference picture, transparent PNGs, and, with the Layer checkpoint, a picture split into RGBA layers.
 
 > [!Important]
-> This extension requires an up-to-date **Forge Neo** (the `neo` branch). On an older version it stays disabled and says so in the console. Forge Neo itself keeps working as usual.
+> This extension requires an up-to-date **Forge Neo** (the `neo` branch) or **reForge**. On an older version it stays disabled and says so in the console. The WebUI itself keeps working as usual. On reForge it adds what reForge's own Ming-Image lacks: see [reForge](#-reforge).
 
 
 ---
@@ -29,6 +31,7 @@ Generate with **[Ming-Image](https://github.com/inclusionAI/Ming-Image)** by inc
 
 - [What's New](#-whats-new)
 - [Features](#-features)
+- [reForge](#-reforge)
 - [Installation](#-installation)
 - [Recommended Settings](#%EF%B8%8F-recommended-settings)
 - [Troubleshooting and FAQ](#-troubleshooting-and-faq)
@@ -132,9 +135,25 @@ Full version history: [Changelog](https://github.com/eduardoabreu81/ming-image-f
 
 ---
 
+## 🔁 reForge
+
+The extension also runs on **[reForge](https://github.com/Panchovix/stable-diffusion-webui-reForge)** (Panchovix, Gradio 6), which loads Ming-Image itself on ComfyUI's code. There the extension adds only what reForge lacks, without changing any reForge file:
+
+- **[Editing](#%EF%B8%8F-editing-with-a-reference)** - put the picture in reForge's own **Reference images** field and write the change as the prompt. No img2img needed
+- **Layout colors** - reForge always reads `#` as the start of a prompt comment, which cuts the hex colors out of a [layout](#-layout-prompts). The extension gives the model the layout as you wrote it, with sd-dynamic-prompts on too
+- **The Ming schedule type** - upstream's schedule, with the shift that fits the picture's size. Pick it under **Schedule type**; a Shift you set yourself is used instead
+- **[Transparent background](#-transparent-background)** - the same checkbox, in the **Ming-Image** section. Without it, pictures are saved on white: reForge alone saves whatever transparency the model happens to make, so an ordinary poster can come out with a see-through background
+
+<p align="center"><img src=".github/images/reforge.jpg" alt="Four pictures from reForge: a STREET LEAGUE basketball poster without the extension, in navy and gray; the same layout with it, in the yellow, teal and red its hex colors ask for; the poster edited to a green jersey and the words FINAL NIGHT; and a skateboarder in mid-air on a transparent background" width="900"></p>
+<p align="center"><sub>reForge, int8 checkpoint, 12 steps. From the left: a layout with <code>#</code> colors without the extension, the same layout with it, "change the jersey to bright green and the words STREET LEAGUE to FINAL NIGHT", and a transparent background</sub></p>
+
+[Splitting a picture into layers](#-layers-design-layer) works on Forge Neo only.
+
+---
+
 ## 📦 Installation
 
-1. Open Forge Neo WebUI
+1. Open Forge Neo or reForge
 2. Go to **Extensions** → **Install from URL**
 3. Paste: `https://github.com/eduardoabreu81/ming-image-forge-neo`
 4. Click **Install** and restart the WebUI
@@ -153,8 +172,8 @@ For layers, also download the Design-Layer pair (they work only together):
 | Ming-Image 0.1 Design-Layer | `ming_image_0.1_design_layer_int8_convrot` | 6.2 GB | `models/Stable-diffusion` |
 | Its text encoder | `ming_image_0.1_ling_mini_2.0_layer_int8_convrot` | 19.5 GB | `models/text_encoder` |
 
-6. Restart Forge Neo, so the new text encoder shows up in the list
-7. Pick the **Ming-Image** UI preset (or **Ming-Image Layer**; **ming** and **ming-layer** on an older Forge Neo), the checkpoint, and the text encoder and autoencoder under **VAE / Text Encoder**
+6. Restart the WebUI, so the new text encoder shows up in the list
+7. On Forge Neo, pick the **Ming-Image** UI preset (or **Ming-Image Layer**; **ming** and **ming-layer** on an older Forge Neo), the checkpoint, and the text encoder and autoencoder under **VAE / Text Encoder**. On reForge, pick the checkpoint, the **SD VAE** and the **Text Encoder** at the top of the page
 
 > [!Note]
 > Tested on an NVIDIA A40 (48 GB) with the 0.2 Design checkpoint in bf16 and int8, both 0.2 text encoders (int8 and W4A8), and the Design-Layer pair in int8. The highest VRAM peak was 34.7 GiB, so the files fit on a 48 GB card at once; smaller cards have not been tested. The 0.1 Design checkpoints and the bf16 Design-Layer files are recognized by the code but were not generated with. [Models in the wiki](https://github.com/eduardoabreu81/ming-image-forge-neo/wiki/Models)
