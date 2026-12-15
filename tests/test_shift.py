@@ -2,7 +2,8 @@
 # The engine's set_shift on both Forge Neo calling conventions: a newer Forge Neo's set_shift(shift, width, height),
 # which returns the shift applied for the infotext and reads the UI preset's architecture and Shift checkbox from the
 # preset registry, and an older one's set_shift(shift, *args, **kwargs), which returns nothing and keeps the preset's
-# options in Settings ({arch}_show_shift). CPU only, with stand-ins for the Forge modules engine.py imports.
+# options in Settings ({arch}_show_shift). Since 2026-12-13 set_shift(shift) takes no size: pass_size.py hands it over.
+# CPU only, with stand-ins for the Forge modules engine.py imports.
 
 import importlib
 import math
@@ -23,6 +24,16 @@ class NewBase:
     """A newer Forge Neo's ForgeDiffusionEngine.set_shift: the size is required, the shift applied is returned."""
 
     def set_shift(self, shift, width, height):
+        if not self.use_shift:
+            return None
+        self.applied = shift
+        return shift
+
+
+class CurrentBase:
+    """Forge Neo's ForgeDiffusionEngine.set_shift since 2026-12-13 (8ab99171): the shift alone."""
+
+    def set_shift(self, shift):
         if not self.use_shift:
             return None
         self.applied = shift
@@ -161,6 +172,74 @@ class TestNewForge(unittest.TestCase):
             self.assertTrue(presets.shift_shown())
             self.assertFalse(presets.shift_shown("Ming-Image"))
             self.assertFalse(presets.shift_shown("gone"))
+
+
+def processing():
+    """Forge's modules.processing since 2026-12-13, as far as set_shift goes."""
+
+    class Processing:
+        def __init__(self, sd_model, **values):
+            self.sd_model, self.shifts = sd_model, []
+            self.__dict__.update(values)
+
+        def shifted(self):
+            self.shifts.append(self.sd_model.set_shift(shift=self.distilled_cfg_scale))
+
+    class Txt2Img(Processing):
+        enable_hr = False
+
+        def sample(self):
+            self.shifted()
+            return self.sample_hr_pass() if self.enable_hr else "first"
+
+        def sample_hr_pass(self):
+            self.shifted()
+            return "hires"
+
+    class Img2Img(Processing):
+        def sample(self):
+            self.shifted()
+            return "img2img"
+
+    return types.SimpleNamespace(StableDiffusionProcessingTxt2Img=Txt2Img, StableDiffusionProcessingImg2Img=Img2Img)
+
+
+class TestCurrentForge(unittest.TestCase):
+    PRESETS = TestNewForge.PRESETS
+
+    @contextmanager
+    def forge(self, preset):
+        with installed(forge(CurrentBase, {"forge_preset": preset}, self.PRESETS)):
+            from forge_ming.native import pass_size
+
+            result = processing()
+            pass_size.hook(result)
+            model = engine()
+            model.is_ming_image = True
+            yield result, model
+
+    def test_every_pass_gets_the_shift_of_its_own_size(self):
+        with self.forge("Ming-Image") as (forge_, model):
+            job = forge_.StableDiffusionProcessingTxt2Img(model, width=768, height=512, enable_hr=True, hr_upscale_to_x=1536,
+                                                          hr_upscale_to_y=1024, distilled_cfg_scale=3.86)
+            nested = forge_.StableDiffusionProcessingImg2Img(model, width=640, height=640, distilled_cfg_scale=3.86)
+            self.assertEqual((job.sample(), nested.sample(), job.sample()), ("hires", "img2img", "hires"))
+            self.assertEqual(job.shifts, [upstream(768, 512), upstream(1536, 1024)] * 2)
+            self.assertEqual(nested.shifts, [upstream(640, 640)])
+
+    def test_the_slider_when_it_is_shown(self):
+        with self.forge("Ming-Image Slider") as (forge_, model):
+            job = forge_.StableDiffusionProcessingTxt2Img(model, width=768, height=512, distilled_cfg_scale=5.0)
+            job.sample()
+            self.assertEqual(job.shifts, [5.0])
+
+    def test_other_models_are_left_alone(self):
+        with self.forge("Flux") as (forge_, _):
+            other = types.SimpleNamespace(set_shift=lambda shift: shift)
+            job = forge_.StableDiffusionProcessingImg2Img(other, width=768, height=512, distilled_cfg_scale=5.0)
+            job.sample()
+            self.assertEqual(job.shifts, [5.0])
+            self.assertFalse(hasattr(other, "ming_pass_size"))
 
 
 class TestOldForge(unittest.TestCase):

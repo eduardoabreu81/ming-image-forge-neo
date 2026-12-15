@@ -164,15 +164,15 @@ def _hook_setup_conds() -> None:
 
 def _recover_layouts(p, attribute: str) -> None:
     # layers JSON cut at its "#" comments (the hex colors) by Forge's comments or sd-dynamic-prompts: as written instead
-    # (layout.recover_from_dynamic_prompts)
-    from .layout import recover_from_dynamic_prompts
+    # (alpha.recover_layout)
+    from .alpha import recover_layout
 
     prompts = getattr(p, attribute, None)
     written = getattr(p, "hr_prompt" if attribute == "hr_prompts" else "prompt", None)
     if not isinstance(prompts, list) or not prompts:
         return
     sources = written if isinstance(written, list) else [written] * len(prompts)
-    fixed = [recover_from_dynamic_prompts(sources[min(i, len(sources) - 1)], text) for i, text in enumerate(prompts)]
+    fixed = [recover_layout(sources[min(i, len(sources) - 1)], text) for i, text in enumerate(prompts)]
     if fixed != prompts:
         setattr(p, attribute, fixed)
         print("[Ming-Image] layers JSON taken as written: its # colors had been cut as prompt comments")
@@ -255,6 +255,14 @@ def _register_scheduler() -> None:
                                          **{alias: entry for alias in (entry.aliases or [])}})
 
 
+def _hook_pass_size() -> None:
+    from modules import processing
+
+    from . import pass_size
+
+    pass_size.hook(processing)
+
+
 def apply() -> None:
     global _applied
     if _applied:
@@ -271,6 +279,7 @@ def apply() -> None:
     _hook_setup_conds()
     _hook_cond_concat()
     _hook_can_reference()
+    _hook_pass_size()
     try:
         _hook_previews()
     except Exception as e:

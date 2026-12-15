@@ -19,6 +19,7 @@
 # - Design-Layer: N + 1 target frames (the composite, then layers 1..N, front to back); each frame is decoded on its
 #   own; Forge gets the composite as the picture and the layers wait in self.last_layers for the script.
 
+import inspect
 import logging
 
 import torch
@@ -55,6 +56,12 @@ def _shift_slider_shown() -> bool:
         return False
 
 
+def _base_takes_size() -> bool:
+    # Forge's own set_shift: (shift, width, height) until 2026-12-13, (shift) since then
+    kinds = inspect.signature(ForgeDiffusionEngine.set_shift).parameters
+    return "width" in kinds or any(x.kind is x.VAR_POSITIONAL for x in kinds.values())
+
+
 def _check_text_encoder(config, layer: bool) -> None:
     # Design and Design-Layer text encoders have the same keys; only Comfy-Org's file names tell them apart
     name = getattr(config, "ming_text_encoder_file", None)
@@ -71,6 +78,8 @@ def _check_text_encoder(config, layer: bool) -> None:
 
 class MingImageEngine(ForgeDiffusionEngine):
     matched_guesses = [MingImage]
+    # the (width, height) of the sampling pass about to run, until set_shift takes it (pass_size.py)
+    ming_pass_size = None
 
     def __init__(self, estimated_config, huggingface_components):
         super().__init__(estimated_config, huggingface_components)
@@ -149,17 +158,20 @@ class MingImageEngine(ForgeDiffusionEngine):
     # ---- Forge's engine ----
 
     def set_shift(self, shift: float, width: int = 0, height: int = 0, *args, **kwargs):
-        """Forge calls this before each sampling pass (Hires fix too) with the pass's size. Returns the shift applied:
-        a newer Forge Neo writes Shift / Hires Shift in the infotext from it, so the infotext shows upstream's shift
-        for the size when the slider is hidden, as the engine samples; an older one writes the slider's value."""
+        """Forge calls this before each sampling pass (Hires fix too); until 2026-12-13 with the pass's size, since then
+        without it, and pass_size.py has left it here. Returns the shift applied: a newer Forge Neo writes Shift / Hires
+        Shift in the infotext from it, so the infotext shows upstream's shift for the size when the slider is hidden, as
+        the engine samples; an older one writes the slider's value."""
+        handed, self.ming_pass_size = self.ming_pass_size, None
+        if not (width and height):
+            width, height = handed or (0, 0)
         if not _shift_slider_shown() or not shift or shift <= 0:
             if width and height:
                 shift = protocol.dynamic_shift(height // 8, width // 8)
             else:
                 shift = SHIFT
-        # newer Forge Neo's set_shift(shift, width, height) returns what it applied, None without use_shift; an older
-        # one, set_shift(shift, *args, **kwargs), returns nothing
-        applied = super().set_shift(shift, width, height)
+        # Forge's own returns what it applied, None without use_shift; before its presets rewrite it returned nothing
+        applied = super().set_shift(shift, width, height) if _base_takes_size() else super().set_shift(shift)
         if applied is None and self.use_shift:
             applied = shift
         return applied

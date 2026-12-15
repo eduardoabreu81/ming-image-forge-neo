@@ -121,6 +121,17 @@ class TestDynamicPromptsComments(unittest.TestCase):
         written = OFFICIAL + " <lora:x:1>"
         self.assertEqual(recover_from_dynamic_prompts(written, self.dynamic_prompts(written)), written)
 
+    def test_the_transparency_phrase_stays_in_front(self):
+        # the Transparent background checkbox puts it there after the prompt was written
+        from forge_ming.native import alpha
+
+        for written in (OFFICIAL, COMPACT, f"{alpha.DEFAULT}, {COMPACT}"):
+            seen = self.dynamic_prompts(alpha.transparent(written))
+            self.assertEqual(alpha.recover_layout(written, seen).strip(), alpha.transparent(written))
+        self.assertEqual(alpha.recover_layout(OFFICIAL, self.dynamic_prompts(OFFICIAL)), OFFICIAL)
+        self.assertEqual(alpha.recover_layout("a {red|blue} cat", "a red cat"), "a red cat")
+        self.assertEqual(alpha.recover_layout(None, "x"), "x")
+
     def test_forge_comments_alone_braces_intact(self):
         # Forge's own "Enable comments" (A1111's strip_comments), sd-dynamic-prompts off
         import re

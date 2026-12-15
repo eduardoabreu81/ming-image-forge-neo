@@ -58,6 +58,18 @@ def join(phrase: str, rest: str) -> str:
     return f"{phrase}, {rest}" if phrase and rest else phrase or rest
 
 
+def recover_layout(written, processed: str) -> str:
+    """layout.recover_from_dynamic_prompts for a prompt that may start with a transparency phrase: the checkbox puts it
+    in front after the prompt was written, so the layouts are compared without it and it stays in front."""
+    from .layout import recover_from_dynamic_prompts
+
+    if not isinstance(written, str):
+        return processed
+    phrase, body = split(processed)
+    fixed = recover_from_dynamic_prompts(split(written)[1], body)
+    return processed if fixed == body else join(phrase, fixed)
+
+
 def remove_specks(a: np.ndarray) -> np.ndarray:
     try:
         import cv2
