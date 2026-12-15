@@ -12,7 +12,7 @@
 [![reForge](https://img.shields.io/badge/reForge-Gradio_6-blue)](https://github.com/Panchovix/stable-diffusion-webui-reForge)
 [![Gradio](https://img.shields.io/badge/Gradio-4.40_%7C_6-orange)](https://gradio.app/)
 [![Ming-Image](https://img.shields.io/badge/Ming--Image-0.2%20Design-purple)](https://huggingface.co/inclusionAI/Ming-Image-0.2-Design)
-[![Version](https://img.shields.io/badge/Version-0.2.0-brightgreen)](https://github.com/eduardoabreu81/ming-image-forge-neo)
+[![Version](https://img.shields.io/badge/Version-0.3.0-brightgreen)](https://github.com/eduardoabreu81/ming-image-forge-neo)
 [![License](https://img.shields.io/badge/License-AGPL--3.0-green.svg)](LICENSE)
 
 > **Extension for [Stable Diffusion WebUI Forge - Neo](https://github.com/Haoming02/sd-webui-forge-classic/tree/neo) and [reForge](https://github.com/Panchovix/stable-diffusion-webui-reForge)**
@@ -42,11 +42,11 @@ Generate with **[Ming-Image](https://github.com/inclusionAI/Ming-Image)** by inc
 
 ## 🆕 What's New
 
-### v0.2.0 - Forge Neo's New Presets
+### v0.3.0 - Runs On reForge
 
-- **Works with Forge Neo's new UI presets** - after Forge Neo's [presets update](https://github.com/Haoming02/sd-webui-forge-classic/pull/1680) the extension stayed disabled; it now loads on the new Forge Neo and on older ones. The presets are now called **Ming-Image** and **Ming-Image Layer**, and show in Forge's **Preset Editor** (Settings > System), where you can change them
-- **Shift slider from the Preset Editor** - the Preset Editor's **Show Shift Slider** checkbox decides whether your Shift is used, as the Settings page did on an older Forge Neo; your own Ming presets count too
-- **The Shift actually used, in the generation parameters** - on the new Forge Neo the parameters show the shift the model ran with, which is lower than the slider for pictures under 1024x1024
+- **Works on reForge** - on [reForge](https://github.com/Panchovix/stable-diffusion-webui-reForge) (Gradio 6), which runs Ming-Image itself, the extension adds what reForge lacks: editing with a picture in its **Reference images** field, the `#` colors of a layout, the **Ming** schedule type with the shift that fits the picture's size, and the **Transparent background** checkbox. Without the checkbox, pictures are saved on white instead of with whatever transparency the model happens to make
+- **Generates again on the current Forge Neo** - since Forge Neo's update of December 13, every Ming-Image generation stopped with `set_shift() takes 2 positional arguments but 4 were given`. It works on the new Forge Neo and on older ones
+- **A layout keeps its colors with a transparent background** - with **Transparent background** on, the `#` colors of a layout were lost and it came out in grays
 
 Full version history: [Changelog](https://github.com/eduardoabreu81/ming-image-forge-neo/wiki/Changelog) on the wiki.
 
