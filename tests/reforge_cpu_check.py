@@ -155,5 +155,25 @@ white, clear = reforge.finish_picture(decoded, False), reforge.finish_picture(de
 check("not asked for: RGB on white", white.mode == "RGB" and white.getpixel((0, 0)) == (255, 255, 255) and white.getpixel((128, 128)) == (200, 30, 30))
 check("asked for: RGBA with its alpha", clear.mode == "RGBA" and clear.getpixel((0, 0))[3] == 0 and clear.getpixel((128, 128)) == (200, 30, 30, 255))
 check("asked for but opaque: RGB", reforge.finish_picture(Image.new("RGBA", (64, 64), (1, 2, 3, 255)), True).mode == "RGB")
+
+# an edit's starting noise
+import comfy.sample  # noqa: E402
+
+
+def noise_with(pictures):
+    p = types.SimpleNamespace(_reference_pixels=pictures)
+    reforge.set_generation(p)
+    reforge.before_sampling(p)
+    return comfy.sample.prepare_noise(torch.zeros(1, 16, 1, 16, 16), 42)
+
+
+photo = torch.rand(1, 32, 32, 3)
 reforge.set_generation(None)
+usual = comfy.sample.prepare_noise(torch.zeros(1, 16, 1, 16, 16), 42)
+edit = noise_with([photo])
+check("an edit: the noise shuffled, the same each time", not torch.equal(edit, usual) and torch.equal(edit, noise_with([photo])))
+check("another picture: another order", not torch.equal(edit, noise_with([torch.rand(1, 32, 32, 3)])))
+check("no pictures: reForge's noise", torch.equal(usual, noise_with(None)))
+reforge.set_generation(None)
+check("after it: reForge's noise again", torch.equal(usual, comfy.sample.prepare_noise(torch.zeros(1, 16, 1, 16, 16), 42)))
 print("\nRESULT:", "ALL PASS" if ok else "SOME FAILED")

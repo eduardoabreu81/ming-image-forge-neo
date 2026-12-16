@@ -82,6 +82,10 @@ if REFORGE:
             if reforge.is_ming(p):
                 reforge.repair_prompts(p)
 
+        def process_before_every_sampling(self, p, *args, **kwargs):
+            if reforge.is_ming(p):
+                reforge.before_sampling(p)
+
         def postprocess_image(self, p, pp, *args):
             if reforge.is_ming(p):
                 pp.image = reforge.finish_picture(pp.image, getattr(p, "_ming_transparent", False))
@@ -183,6 +187,13 @@ try:
             height, width = noise.shape[-2] * 8, noise.shape[-1] * 8
             engine.prepare_references(height, width)
             if not engine.is_layer:
+                from forge_ming.native import edit_noise
+
+                # an edit with the seed that made its picture (native/edit_noise.py)
+                key = edit_noise.pictures_key(engine.forge_objects.unet.model.diffusion_model.ming_references, 64.0)
+                if key:
+                    changed = getattr(p, "modified_noise", None)
+                    p.modified_noise = edit_noise.shuffle(noise if changed is None else changed, key)
                 return
             # Design-Layer: N + 1 frames (the composite, then the layers); Forge made one, so the img2img start and
             # the noise get the other frames here (img2img's modified_noise replaces Forge's noise)

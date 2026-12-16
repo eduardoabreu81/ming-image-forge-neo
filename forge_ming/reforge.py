@@ -12,10 +12,12 @@
 #   - the "Ming" schedule type, upstream's grid with the shift of the picture's size (native/protocol.py): reForge's own
 #     schedule types run at one fixed shift, 3.16;
 #   - transparent backgrounds: reForge saves the alpha the autoencoder decodes in every picture, so one nobody asked to
-#     be transparent goes on white and a requested one keeps its alpha, cleaned (native/alpha.py).
+#     be transparent goes on white and a requested one keeps its alpha, cleaned (native/alpha.py);
+#   - an edit's starting noise shuffled, so that the seed that made a picture can edit it (native/edit_noise.py).
 # Design-Layer decomposition (extra frames) is Forge Neo only.
 # All in memory, before any model loads; no reForge file is edited.
 
+import functools
 import re
 import sys
 import types
@@ -23,7 +25,7 @@ import types
 import torch
 import torch.nn.functional as F
 
-from .native import alpha, protocol
+from .native import alpha, edit_noise, protocol
 from .native.layout import restore_layout_json
 
 TAG = "[Ming-Image]"
@@ -36,7 +38,8 @@ SCHEDULER_NAME = "ming"
 SCHEDULER_LABEL = "Ming"
 DEFAULTS = {"steps": 12, "cfg": 1.0, "sampler": "euler", "scheduler": SCHEDULER_NAME}  # upstream's, as the ming preset
 
-_generation = {"p": None}
+# the running generation, and the key of an edit's reference pictures while it samples
+_generation = {"p": None, "edit_key": 0}
 
 
 def available() -> bool:
@@ -84,7 +87,27 @@ def report(problems: list[str]) -> None:
 
 
 def set_generation(p) -> None:
-    _generation["p"] = p
+    _generation.update(p=p, edit_key=0)
+
+
+def before_sampling(p) -> None:
+    pictures = [x for x in getattr(p, "_reference_pixels", None) or () if isinstance(x, torch.Tensor)]
+    _generation["edit_key"] = edit_noise.pictures_key(pictures)
+
+
+def hook_noise() -> None:
+    """Every noise reForge samples from comes from comfy.sample.prepare_noise; it is only changed during an edit."""
+    import comfy.sample
+
+    if getattr(comfy.sample, "_ming_noise", False):
+        return  # a UI reload imports the script again, and another extension may have wrapped the function since
+    original = comfy.sample.prepare_noise
+
+    @functools.wraps(original)
+    def prepare_noise(*args, **kwargs):
+        return edit_noise.shuffle(original(*args, **kwargs), _generation["edit_key"])
+
+    comfy.sample.prepare_noise, comfy.sample._ming_noise = prepare_noise, True
 
 
 def pass_size() -> tuple:
@@ -204,6 +227,7 @@ def mark_verified() -> None:
 def apply() -> None:
     mark_verified()
     register_scheduler()
+    hook_noise()
     from modules_forge import comfy_recipes, family_hints
 
     name = f"{comfy_recipes.__name__}.{RECIPE_MODULE}"
