@@ -12,7 +12,7 @@
 [![reForge](https://img.shields.io/badge/reForge-Gradio_6-blue)](https://github.com/Panchovix/stable-diffusion-webui-reForge)
 [![Gradio](https://img.shields.io/badge/Gradio-4.40_%7C_6-orange)](https://gradio.app/)
 [![Ming-Image](https://img.shields.io/badge/Ming--Image-0.2%20Design-purple)](https://huggingface.co/inclusionAI/Ming-Image-0.2-Design)
-[![Version](https://img.shields.io/badge/Version-0.3.0-brightgreen)](https://github.com/eduardoabreu81/ming-image-forge-neo)
+[![Version](https://img.shields.io/badge/Version-0.3.1-brightgreen)](https://github.com/eduardoabreu81/ming-image-forge-neo)
 [![License](https://img.shields.io/badge/License-AGPL--3.0-green.svg)](LICENSE)
 
 > **Extension for [Stable Diffusion WebUI Forge - Neo](https://github.com/Haoming02/sd-webui-forge-classic/tree/neo) and [reForge](https://github.com/Panchovix/stable-diffusion-webui-reForge)**
@@ -41,6 +41,10 @@ Generate with **[Ming-Image](https://github.com/inclusionAI/Ming-Image)** by inc
 ---
 
 ## 🆕 What's New
+
+### v0.3.1 - Edits With Any Seed
+
+- **Edits no longer come out burned** - editing a picture with the seed and size that made it gave harsh contrast and black and white grain, on Forge Neo and on reForge. Any seed works now. Edits with the same seed and settings as before come out different; text-to-image pictures stay the same
 
 ### v0.3.0 - Runs On reForge
 
