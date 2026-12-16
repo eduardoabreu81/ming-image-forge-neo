@@ -93,6 +93,11 @@ Full version history: [Changelog](https://github.com/eduardoabreu81/ming-image-f
 
 - In img2img, put the picture in, set **Denoising strength** to 1 and write the change as the prompt
 - The rest of the picture stays, small text included. The int8 and bf16 checkpoints gave the same edit, and so did ComfyUI with the same files
+- **Any seed works**, also the one that made the picture. With the same seed and size, an edit used to start from the very noise its picture grew from and came out burned (harsh contrast, black and white grain). The extension now shuffles the starting noise of every edit; the same seed and picture still give the same edit
+
+<p align="center"><img src=".github/images/edit-same-seed.jpg" alt="A chef tossing vegetables over orange flames; the edit to blue flames and a white apron before, burned; and the same edit now, clean" width="900"></p>
+<p align="center"><sub>"Make the flames bright blue and the apron white, keep everything else", with the seed that made the picture: the picture, the edit before version 0.3.1, and the edit now</sub></p>
+
 - On by default: **Settings → Stable Diffusion → Ming-Image → [Ming-Image] Use the img2img picture as a reference image (editing)**. Turn it off for plain img2img
 - **One reference picture only.** More can go in through **ImageStitch Integrated**, but with two the model copied the second picture and took only details from the first. ComfyUI did the same, so it is a limit of the model
 - [Editing and References in the wiki](https://github.com/eduardoabreu81/ming-image-forge-neo/wiki/Editing-and-References)
@@ -216,6 +221,9 @@ The extension gives the model the layout as you wrote it when Forge's comments o
 
 **Labels appear twice in a layout.**
 A known behavior of the int8 checkpoint in our test; the bf16 checkpoint wrote them once.
+
+**My edit came out burned, with black and white grain.**
+Update the extension: before v0.3.1 that happened to an edit with the seed and size that made its picture.
 
 **Can I edit with two or more pictures?**
 Not reliably: with two the model copied one of them, in ComfyUI too.
