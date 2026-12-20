@@ -29,7 +29,6 @@ from .native import alpha, edit_noise, protocol
 from .native.layout import restore_layout_json
 
 TAG = "[Ming-Image]"
-SCRIPT_TITLE = "Ming-Image"  # the title of the extension's script, as reForge lists it
 FAMILY = "MingImage"
 RECIPE = "ming_edit"
 RECIPE_MODULE = "ming_extension"  # a module of the extension's own under modules_forge.comfy_recipes
@@ -210,22 +209,7 @@ def finish_picture(image, transparent: bool):
     return Image.alpha_composite(Image.new("RGBA", image.size, (255, 255, 255, 255)), image).convert("RGB")
 
 
-def mark_verified() -> None:
-    """Puts the extension's script in reForge's list of verified third-party scripts, for every family: it acts on
-    Ming-Image only and does nothing on the others, so reForge's "not verified with third-party scripts" notice, written
-    on every generation of a family reForge has not verified, need not name it."""
-    try:
-        from modules_forge import feature_gate
-    except Exception:
-        return
-    entries = tuple(getattr(feature_gate, "VERIFIED_THIRD_PARTY", None) or ())
-    pattern = SCRIPT_TITLE.lower()
-    if all(entry[0] != pattern for entry in entries):
-        feature_gate.VERIFIED_THIRD_PARTY = entries + ((pattern, "*"),)
-
-
 def apply() -> None:
-    mark_verified()
     register_scheduler()
     hook_noise()
     from modules_forge import comfy_recipes, family_hints
